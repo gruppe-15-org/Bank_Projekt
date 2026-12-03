@@ -54,7 +54,8 @@ public class Bank {
                 int auswahl = sc.nextInt();
 
                 switch (auswahl) { // cases für jede der wählbaren Optionen
-                    case 1 -> System.out.println("Ihr aktueller Kontostand beträgt " + konto.getKontostand() / 100.0 + "€"); // geteilt durch 100, wei
+                    case 1 ->
+                            System.out.println("Ihr aktueller Kontostand beträgt " + konto.getKontostand() / 100.0 + "€"); // geteilt durch 100, wei
                     case 2 -> {
                         System.out.println("Wie viel Geld möchten Sie einzahlen?");
                         long einzahlen = Math.round(sc.nextDouble() * 100); // Euro in Cent
@@ -120,9 +121,11 @@ public class Bank {
             } catch (InputMismatchException e) { // Wenn zum Beispiel ein String eingegeben wird.
                 System.out.println("Ungültige Eingabe, bitte nur Zahlen eingeben!");
                 sc.nextLine();
-            } catch (IllegalArgumentException e) { // Wenn ein Betrag von 0 oder weniger ein- oder ausgezahlt werden soll (Fehler aus Konto)
+            } catch (
+                    IllegalArgumentException e) { // Wenn ein Betrag von 0 oder weniger ein- oder ausgezahlt werden soll (Fehler aus Konto)
                 System.out.println("Fehler: " + e.getMessage());
-            } catch (IllegalStateException e) {  // Wenn mehr abgehoben werden soll, als auf dem Konto ist (Fehler aus Konto)
+            } catch (
+                    IllegalStateException e) {  // Wenn mehr abgehoben werden soll, als auf dem Konto ist (Fehler aus Konto)
                 System.out.println("Fehler: " + e.getMessage());
             }
         }
