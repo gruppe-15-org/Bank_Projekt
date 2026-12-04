@@ -17,6 +17,7 @@ Die `DatenbankConnection` Klasse bekommt die Anmeldedaten aus einer `.env` Datei
 
 ---
 ## Weitere Informationen
+Ein paar Informationen zum Projekt.
 ###  Projektidee
 Im Lernfeld 08 sollen wir Software entwickeln, die sich an den SDLC orientiert. Als Softwareprodukt haben wir uns für eine Bankanwendung entschieden, da das Lernfeld eine Benutzung von einer objekt-orientierten Programmiersprache erfordert. Die Bankanwendung soll die grundlegenden Funktionen einer Bank wie, das Ein- und Auszahlen von Geld, das Überweisen an ein anderes Konto sowie die Verwaltung von Transaktionen ermöglichen. Dabei haben wir eine CI/CD Pipeline integriert, die sicherstellt das unser Code auch korrekt und sauber verwendbar ist.
 
