@@ -17,7 +17,8 @@ public class Kunde {
         this.kundennummer = kundennummer;
         this.name = name;
         this.konto = new Konto(10000);
-        this.festgeldkonto = new Festgeldkonto(10000, 0.04, LocalDate.now().plusYears(1));    }
+        this.festgeldkonto = new Festgeldkonto(10000, 0.04, LocalDate.now().plusYears(1));
+    }
 
     public int getKundennummer() {
         return kundennummer;

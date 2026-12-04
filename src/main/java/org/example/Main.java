@@ -1,8 +1,12 @@
 package org.example;
 
-public class Main{
+import java.sql.SQLException;
 
-    static void main (String[]args){
+public class Main {
+
+    static void main() throws SQLException {
+        DatenbankConnection.getConnection();
+
         Bank.terminalausgabe(); //hiermit wird die Methode terminalausgabe der Bank-Klasse aufgerufen
 
     }

@@ -66,6 +66,7 @@ class KontoTest {
 
         assertEquals(7000, konto.getKontostand());
     }
+
     @Test
     void auszahlengenauenKontostand() {
         Konto konto = new Konto(10000);
@@ -86,8 +87,9 @@ class KontoTest {
         assertEquals(10000, konto.getKontostand());
     }
 
-    @Test //ein negativer Kontostand darf angelegt werden
-    void negativerKontostand(){
+    @Test
+        //ein negativer Kontostand darf angelegt werden
+    void negativerKontostand() {
         Konto konto = new Konto(-5000);
 
         assertEquals(-5000, konto.getKontostand());
