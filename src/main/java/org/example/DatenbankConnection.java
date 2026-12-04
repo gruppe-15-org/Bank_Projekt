@@ -16,7 +16,7 @@ public class DatenbankConnection {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    static void main(String[] args) {
+    static void main() {
         try (Connection conn = getConnection()) {
             if (conn != null && !conn.isClosed()) {
                 System.out.println("Verbindung zur MariaDB auf dem Pi erfolgreich!");
