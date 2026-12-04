@@ -16,6 +16,7 @@ Die Anwendung kann über die `Main`Klasse gestartet werden. Dabei wird automatis
 Die `DatenbankConnection` Klasse bekommt die Anmeldedaten aus einer `.env` Datei. Diese ist per Default nicht im Projekt enthalten. Dazu muss im Root-Ordner eine `.env` Datei erstellt werden und die Credentials müssen hinzugefügt werden. Die Credentials sind in der Dokumentation zu finden.
 
 ---
+
 ## Weitere Informationen
 Ein paar Informationen zum Projekt.
 ###  Projektidee
