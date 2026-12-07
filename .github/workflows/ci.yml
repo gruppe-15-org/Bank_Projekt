@@ -1,4 +1,4 @@
-name: Tests bei Push
+name: Testing
 
 on: [push]
 
