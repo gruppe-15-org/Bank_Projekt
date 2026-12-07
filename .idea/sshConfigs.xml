@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SshConfigs">
+    <configs>
+      <sshConfig authType="PASSWORD" connectionConfig="{&quot;serverAliveInterval&quot;:300}" host="192.168.10.1" id="05434c82-ea0a-4dbf-a932-523fa0f30831" port="22" nameFormat="DESCRIPTIVE" sshBackendLibrary="SSHJ" username="jonas" useOpenSSHConfig="true" />
+    </configs>
+  </component>
+</project>
