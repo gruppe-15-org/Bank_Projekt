@@ -258,19 +258,24 @@ public class KontoRepository {
     /** Trägt eine Buchung in tbl_transaktionen ein (empfaengerID = null bei Ein-/Auszahlung). */
     private void buche(Connection con, int senderID, Integer empfaengerID, int typID, BigDecimal betrag, String zweck)
             throws SQLException {
-        String sql = "INSERT INTO tbl_transaktionen (senderKontoID, empfaengerKontoID, typID, betrag, verwendungszweck, datum) "
-                + "VALUES (?, ?, ?, ?, ?, CURDATE())";
+        // VALUES (senderID, empfaengerID, typID, betrag, zweck, CURDATE())
+        String sql = """
+                INSERT INTO tbl_transaktionen
+                        (senderKontoID, empfaengerKontoID, typID, betrag, verwendungszweck, datum)
+                VALUES
+                        (?, ?, ?, ?, ?, CURDATE())
+                """;
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, senderID);
+            ps.setInt(1, senderID);                       // senderKontoID
             if (empfaengerID == null) {
-                ps.setNull(2, Types.INTEGER);
+                ps.setNull(2, Types.INTEGER);             // empfaengerKontoID (NULL bei Ein-/Auszahlung)
             } else {
                 ps.setInt(2, empfaengerID);
             }
-            ps.setInt(3, typID);
-            ps.setBigDecimal(4, betrag);
+            ps.setInt(3, typID);                          // typID
+            ps.setBigDecimal(4, betrag);                  // betrag
             if (zweck == null || zweck.isBlank()) {
-                ps.setNull(5, Types.VARCHAR);
+                ps.setNull(5, Types.VARCHAR);             // verwendungszweck
             } else {
                 ps.setString(5, zweck.trim());
             }

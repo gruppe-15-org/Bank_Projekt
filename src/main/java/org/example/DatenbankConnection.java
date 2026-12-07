@@ -9,14 +9,6 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * Stellt die Verbindung zur MariaDB her.
- * <p>
- * Ist in der .env ein SSH_HOST gesetzt, wird die Datenbank über einen SSH-Tunnel erreicht
- * (so wie im DbVisualizer). Ohne SSH_HOST wird wie bisher direkt DB_URL benutzt.
- * <p>
- * Alle Zugangsdaten stehen in der .env (siehe .env.example), nicht im Code.
- */
 public class DatenbankConnection {
 
     private static Session sshSession;   // offener SSH-Tunnel (null = noch keiner offen)
@@ -25,10 +17,6 @@ public class DatenbankConnection {
     private DatenbankConnection() {
     }
 
-    /**
-     * Gibt eine neue Datenbankverbindung zurück. Der Tunnel wird beim ersten Aufruf geöffnet
-     * und für alle weiteren Aufrufe wiederverwendet.
-     */
     public static synchronized Connection getConnection() throws SQLException {
         Dotenv env = Dotenv.configure().ignoreIfMissing().load();
 
@@ -41,16 +29,12 @@ public class DatenbankConnection {
         } else {
             url = env.get("DB_URL");
             if (!isSet(url)) {
-                throw new SQLException("Weder SSH_HOST noch DB_URL sind in der .env gesetzt. "
-                        + "Bitte .env.example nach .env kopieren und ausfüllen.");
+                throw new SQLException("Weder SSH_HOST noch DB_URL sind in der .env gesetzt. " + "Bitte .env.example nach .env kopieren und ausfüllen.");
             }
         }
         return DriverManager.getConnection(url, user, password);
     }
 
-    /**
-     * Schließt den SSH-Tunnel (falls einer offen ist). Wird beim Beenden der JVM auch automatisch aufgerufen.
-     */
     public static synchronized void close() {
         if (sshSession != null) {
             sshSession.disconnect();
@@ -110,9 +94,6 @@ public class DatenbankConnection {
         return value != null && !value.isBlank();
     }
 
-    /**
-     * Kleiner Verbindungstest: Aufruf über die IDE oder mit "mvn exec:java -Dexec.mainClass=org.example.DatenbankConnection".
-     */
     static void main() {
         try (Connection conn = getConnection()) {
             if (conn != null && !conn.isClosed()) {
