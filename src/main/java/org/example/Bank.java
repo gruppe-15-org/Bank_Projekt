@@ -10,7 +10,9 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import org.springframework.stereotype.Service;
 
+@Service
 public class Bank {
 
     private static final int MAX_LOGIN_VERSUCHE = 3;
@@ -177,5 +179,9 @@ public class Bank {
 
     private static String eur(BigDecimal betrag) {
         return String.format("%.2f€", betrag);
+    }
+
+    public List<Konto> getKonten() {
+        return null;
     }
 }

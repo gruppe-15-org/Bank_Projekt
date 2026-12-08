@@ -1,5 +1,7 @@
 package org.example;
 
+import org.springframework.stereotype.Repository;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Connection;
@@ -19,6 +21,8 @@ import java.util.Optional;
  * Geldbeträge sind hier BigDecimal in Euro (DECIMAL(15,2) in der Datenbank).
  * Jede Buchung läuft in einer Transaktion: Konto sperren, prüfen, Saldo ändern, Buchung eintragen.
  */
+
+@Repository
 public class KontoRepository {
 
     // IDs aus tbl_transaktionsarten / tbl_kontoarten (siehe Data_Tables.sql)
