@@ -9,6 +9,7 @@ Link zum Lernfeld: [Lernfeld 08](https://moodle.itech-bs14.de/mod/page/view.php?
 ---
 # Pipeline Workflow
 [![Tests bei Push](https://github.com/gruppe-15-org/Bank_Projekt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gruppe-15-org/Bank_Projekt/actions/workflows/ci.yml)
+[![Testing in Spring Boot](https://github.com/gruppe-15-org/Bank_Projekt/actions/workflows/ci_spring-boot.yml/badge.svg)](https://github.com/gruppe-15-org/Bank_Projekt/actions/workflows/ci_spring-boot.yml)
 
 Es werden alle die Testklassen: `KontoTest` & `KundeTest`, die im Projekt enthalten sind, ausgeführt. Dieser Check findet nur statt, wenn in `main`ein Mergevorgang stattgefunden hat.
 
