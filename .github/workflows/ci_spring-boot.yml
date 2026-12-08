@@ -1,0 +1,23 @@
+name: Testing in Spring Boot
+
+on:
+  push:
+    branches:
+      - spring-boot
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v4
+
+      - name: JDK v25 einrichten
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Tests mit Maven ausführen
+        run: mvn test
