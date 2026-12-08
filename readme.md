@@ -32,17 +32,17 @@ Ist in der `.env` ein `SSH_HOST` gesetzt, baut `DatenbankConnection` beim ersten
 | Variable | Bedeutung | Standard |
 |---|---|---|
 | `SSH_HOST`, `SSH_PORT` | Adresse des Pi | Port 22 |
-| `SSH_USER`, `SSH_PASSWORD` | Linux-Login auf dem Pi | |
+| `SSH_USER`, `SSH_PASSWORD` | Linux-Login auf dem Pi | `start`|
 | `SSH_KNOWN_HOSTS` | optional: known_hosts-Datei, dann wird der Server-Schlüssel geprüft | aus |
 | `DB_HOST`, `DB_PORT` | Datenbank aus Sicht des Pi | `127.0.0.1`, `3306` |
 | `DB_NAME` | Datenbankname | `bankprojekt` |
-| `DB_USER`, `DB_PASSWORD` | Datenbank-Login (nicht das SSH-Login!) | |
+| `DB_USER`, `DB_PASSWORD` | Datenbank-Login | `bankuser`|
 | `DB_SSL_MODE` | MariaDB-`sslMode` | `trust` |
 
-Ohne `SSH_HOST` wird wie bisher direkt über `DB_URL` verbunden. Ein Verbindungstest ist über `DatenbankConnection` (Run in der IDE) oder beim Start von `Main` möglich.
+Ohne `SSH_HOST` wird wie bisher direkt über `DB_URL` verbunden. Ein Verbindungstest ist über `DatenbankConnection` oder beim Start von `Main` möglich.
 
 ### Bedienung des Terminals
-Konten, Salden und Buchungen liegen in der Datenbank (Schema unverändert, siehe `SQL_Code`). Die Datenbankzugriffe stehen in `KontoRepository`.
+Konten, Salden und Buchungen liegen in der Datenbank. Die Datenbankzugriffe stehen in `KontoRepository`.
 
 - **Login:** Kontonummer (z. B. `GiK-1200000001`) und PIN. Die PIN wird in der DB als `SHA2(PIN + salt)` gegen `pin_hash` geprüft, nur aktive Konten (`aktiv = 'y'`) können sich anmelden. Nach 3 Fehlversuchen beendet sich das Programm.
 - **Ein-/Auszahlen und Überweisen** ändern `tbl_konten.saldo` und schreiben eine Zeile in `tbl_transaktionen` (Typ 1 Einzahlung, 2 Auszahlung, 3 Überweisung) in einer Datenbank-Transaktion.
