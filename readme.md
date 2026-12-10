@@ -45,9 +45,14 @@ Konten, Salden und Buchungen liegen in der Datenbank. Die Datenbankzugriffe steh
 - **Kontoauszug:** zeigt die letzten 20 Buchungen des Kontos.
 
 ---
+## Klassenbeschreibung
+- `Konto`: Repräsentiert ein Bankkonto mit Attributen wie Kontonummer, Kontostand, Dispolimit, Kontotyp und Eroeffnung.
+- `KontoRepository`: Stellt Methoden zur Verwaltung von Konten bereit, wie das Ein- und Auszahlen von Geld, das Überweisen von Geld und das Abrufen des Kontostandes. Sie kommuniziert mit der Datenbank.
+- `BankController`: Steuert die HTTP-Anfragen und -Antworten für die Bankanwendung. Es enthält Methoden für das Ein- und Auszahlen von Geld, das Überweisen von Geld und das Abrufen des Kontostandes.
 
 ## Weitere Informationen
 Ein paar Informationen zum Projekt.
+
 ###  Projektidee
 Im Lernfeld 08 sollen wir Software entwickeln, die sich an den SDLC orientiert. Als Softwareprodukt haben wir uns für eine Bankanwendung entschieden, da das Lernfeld eine Benutzung von einer objekt-orientierten Programmiersprache erfordert. Die Bankanwendung soll die grundlegenden Funktionen einer Bank wie, das Ein- und Auszahlen von Geld, das Überweisen an ein anderes Konto sowie die Verwaltung von Transaktionen ermöglichen. Dabei haben wir eine CI/CD Pipeline integriert, die sicherstellt das unser Code auch korrekt und sauber verwendbar ist.
 
