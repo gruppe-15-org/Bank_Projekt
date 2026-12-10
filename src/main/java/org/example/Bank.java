@@ -6,10 +6,8 @@ import org.example.KontoRepository.KontoInfo;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;
-import java.util.InputMismatchException;
-import java.util.List;
-import java.util.Optional;
-import java.util.Scanner;
+import java.util.*;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -31,8 +29,7 @@ public class Bank {
         while (run) {
             try {
                 // Frischer Stand aus der Datenbank (andere Terminals könnten das Konto zwischenzeitlich geändert haben)
-                KontoInfo konto = repo.laden(kontoID)
-                        .orElseThrow(() -> new IllegalStateException("Das Konto existiert nicht mehr."));
+                KontoInfo konto = repo.laden(kontoID).orElseThrow(() -> new IllegalStateException("Das Konto existiert nicht mehr."));
 
                 System.out.println("€€€--Mini Bankterminal--€€€");
                 System.out.println("Konto: " + konto.kontonummer() + " (" + konto.kontoart() + ")");
@@ -140,7 +137,9 @@ public class Bank {
         }
     }
 
-    /** Login mit Kontonummer und PIN; nach 3 Fehlversuchen oder Eingabe von 0 wird abgebrochen. */
+    /**
+     * Login mit Kontonummer und PIN; nach 3 Fehlversuchen oder Eingabe von 0 wird abgebrochen.
+     */
     private static KontoInfo anmelden(Scanner sc, KontoRepository repo) {
         for (int versuch = 1; versuch <= MAX_LOGIN_VERSUCHE; versuch++) {
             System.out.println("Bitte Kontonummer eingeben (0 = Abbrechen):");
@@ -167,7 +166,9 @@ public class Bank {
         return null;
     }
 
-    /** Liest einen Euro-Betrag ein; Komma und Punkt sind erlaubt (12,50 oder 12.50). */
+    /**
+     * Liest einen Euro-Betrag ein; Komma und Punkt sind erlaubt (12,50 oder 12.50).
+     */
     private static BigDecimal liesBetrag(Scanner sc) {
         String eingabe = sc.next().replace(',', '.');
         try {
@@ -179,9 +180,5 @@ public class Bank {
 
     private static String eur(BigDecimal betrag) {
         return String.format("%.2f€", betrag);
-    }
-
-    public List<Konto> getKonten() {
-        return null;
     }
 }

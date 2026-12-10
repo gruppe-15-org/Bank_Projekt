@@ -1,8 +1,10 @@
 package org.example;
 
 import jakarta.annotation.PreDestroy;
+
 import java.sql.Connection;
 import java.sql.SQLException;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

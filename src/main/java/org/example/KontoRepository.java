@@ -33,7 +33,9 @@ public class KontoRepository {
     static final int TYP_RUECKERSTATTUNG = 12;
     static final int ART_FESTGELD = 4;
 
-    /** Das Festgeld ist ab Kontoeröffnung so viele Jahre gesperrt (die DB hat dafür keine eigene Spalte). */
+    /**
+     * Das Festgeld ist ab Kontoeröffnung so viele Jahre gesperrt (die DB hat dafür keine eigene Spalte).
+     */
     static final int FESTGELD_LAUFZEIT_JAHRE = 1;
 
     private static final BigDecimal MAX_BETRAG = new BigDecimal("9999999999999.99");
@@ -47,7 +49,9 @@ public class KontoRepository {
             JOIN tbl_kunden c ON c.kundeID = k.kundeID
             """;
 
-    /** Ein Konto mit den Angaben, die das Terminal anzeigt. */
+    /**
+     * Ein Konto mit den Angaben, die das Terminal anzeigt.
+     */
     public record KontoInfo(int kontoID, int kontoartID, String kontoart, String kontonummer, String iban,
                             BigDecimal saldo, BigDecimal dispolimit, LocalDate eroeffnung, String kundenname) {
 
@@ -60,13 +64,17 @@ public class KontoRepository {
         }
     }
 
-    /** Eine Zeile im Kontoauszug; betrag ist aus Sicht des Kontos (positiv = Eingang, negativ = Ausgang). */
+    /**
+     * Eine Zeile im Kontoauszug; betrag ist aus Sicht des Kontos (positiv = Eingang, negativ = Ausgang).
+     */
     public record Buchung(LocalDate datum, String typ, BigDecimal betrag, String gegenkonto, String verwendungszweck) {
     }
 
     // ------------------------------------------------------------------ Lesen
 
-    /** Login: Kontonummer + PIN. Die PIN wird in der DB als SHA2(PIN + salt) verglichen. */
+    /**
+     * Login: Kontonummer + PIN. Die PIN wird in der DB als SHA2(PIN + salt) verglichen.
+     */
     public Optional<KontoInfo> anmelden(String kontonummer, String pin) throws SQLException {
         String sql = SELECT_KONTO
                 + " WHERE k.kontonummer = ? AND k.aktiv = 'y' AND k.pin_hash = SHA2(CONCAT(?, k.salt), 256)";
@@ -78,7 +86,9 @@ public class KontoRepository {
         }
     }
 
-    /** Lädt ein Konto frisch aus der DB (z. B. für den aktuellen Saldo). */
+    /**
+     * Lädt ein Konto frisch aus der DB (z. B. für den aktuellen Saldo).
+     */
     public Optional<KontoInfo> laden(int kontoID) throws SQLException {
         try (Connection con = DatenbankConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(SELECT_KONTO + " WHERE k.kontoID = ?")) {
@@ -87,7 +97,9 @@ public class KontoRepository {
         }
     }
 
-    /** Die letzten Buchungen des Kontos, neueste zuerst. */
+    /**
+     * Die letzten Buchungen des Kontos, neueste zuerst.
+     */
     public List<Buchung> kontoauszug(int kontoID, int anzahl) throws SQLException {
         String sql = """
                 SELECT t.datum, t.typID, a.beschreibung AS typ, t.senderKontoID, t.empfaengerKontoID,
@@ -111,12 +123,10 @@ public class KontoRepository {
                     int typID = rs.getInt("typID");
                     boolean empfaenger = rs.getInt("empfaengerKontoID") == kontoID && !rs.wasNull();
                     // Eingang: Überweisung an uns, oder alleinstehende Gutschrift (Einzahlung, Zinsen, Rückerstattung)
-                    boolean eingang = empfaenger
-                            || typID == TYP_EINZAHLUNG || typID == TYP_ZINSGUTSCHRIFT || typID == TYP_RUECKERSTATTUNG;
+                    boolean eingang = empfaenger || typID == TYP_EINZAHLUNG || typID == TYP_ZINSGUTSCHRIFT || typID == TYP_RUECKERSTATTUNG;
                     BigDecimal betrag = eingang ? rs.getBigDecimal("betrag") : rs.getBigDecimal("betrag").negate();
                     String gegenkonto = empfaenger ? rs.getString("senderNr") : rs.getString("empfaengerNr");
-                    buchungen.add(new Buchung(rs.getDate("datum").toLocalDate(), rs.getString("typ"), betrag,
-                            gegenkonto, rs.getString("verwendungszweck")));
+                    buchungen.add(new Buchung(rs.getDate("datum").toLocalDate(), rs.getString("typ"), betrag, gegenkonto, rs.getString("verwendungszweck")));
                 }
             }
         }
@@ -125,7 +135,9 @@ public class KontoRepository {
 
     // ---------------------------------------------------------------- Buchen
 
-    /** Zahlt ein und gibt den neuen Saldo zurück. */
+    /**
+     * Zahlt ein und gibt den neuen Saldo zurück.
+     */
     public BigDecimal einzahlen(int kontoID, BigDecimal betrag) throws SQLException {
         BigDecimal b = pruefeBetrag(betrag);
         return inTransaktion(con -> {
@@ -138,7 +150,9 @@ public class KontoRepository {
         });
     }
 
-    /** Zahlt aus (auch ins Dispo, solange das Dispolimit reicht) und gibt den neuen Saldo zurück. */
+    /**
+     * Zahlt aus (auch ins Dispo, solange das Dispolimit reicht) und gibt den neuen Saldo zurück.
+     */
     public BigDecimal auszahlen(int kontoID, BigDecimal betrag) throws SQLException {
         BigDecimal b = pruefeBetrag(betrag);
         return inTransaktion(con -> {
@@ -152,7 +166,9 @@ public class KontoRepository {
         });
     }
 
-    /** Überweist an die Kontonummer eines anderen Kontos und gibt den neuen Saldo des Senders zurück. */
+    /**
+     * Überweist an die Kontonummer eines anderen Kontos und gibt den neuen Saldo des Senders zurück.
+     */
     public BigDecimal ueberweisen(int senderID, String empfaengerKontonummer, BigDecimal betrag, String zweck)
             throws SQLException {
         BigDecimal b = pruefeBetrag(betrag);
@@ -188,7 +204,9 @@ public class KontoRepository {
 
     // ------------------------------------------------------------- Hilfsmethoden
 
-    /** Die gesperrte Kontozeile, mit der die Prüfungen laufen. */
+    /**
+     * Die gesperrte Kontozeile, mit der die Prüfungen laufen.
+     */
     private record Zeile(int kontoartID, BigDecimal saldo, BigDecimal dispolimit, boolean aktiv, LocalDate eroeffnung) {
     }
 
@@ -197,7 +215,9 @@ public class KontoRepository {
         T ausfuehren(Connection con) throws SQLException;
     }
 
-    /** Führt die Aktion in einer Datenbank-Transaktion aus: bei jedem Fehler wird alles zurückgerollt. */
+    /**
+     * Führt die Aktion in einer Datenbank-Transaktion aus: bei jedem Fehler wird alles zurückgerollt.
+     */
     private <T> T inTransaktion(Aktion<T> aktion) throws SQLException {
         try (Connection con = DatenbankConnection.getConnection()) {
             con.setAutoCommit(false);
@@ -224,7 +244,9 @@ public class KontoRepository {
         }
     }
 
-    /** Sperrt die Kontozeile bis zum Ende der Transaktion und liest den aktuellen Stand. */
+    /**
+     * Sperrt die Kontozeile bis zum Ende der Transaktion und liest den aktuellen Stand.
+     */
     private Zeile sperre(Connection con, int kontoID) throws SQLException {
         String sql = "SELECT kontoartID, saldo, dispolimit, aktiv, eroeffnung FROM tbl_konten WHERE kontoID = ? FOR UPDATE";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -259,7 +281,9 @@ public class KontoRepository {
         }
     }
 
-    /** Trägt eine Buchung in tbl_transaktionen ein (empfaengerID = null bei Ein-/Auszahlung). */
+    /**
+     * Trägt eine Buchung in tbl_transaktionen ein (empfaengerID = null bei Ein-/Auszahlung).
+     */
     private void buche(Connection con, int senderID, Integer empfaengerID, int typID, BigDecimal betrag, String zweck)
             throws SQLException {
         // VALUES (senderID, empfaengerID, typID, betrag, zweck, CURDATE())
@@ -304,7 +328,9 @@ public class KontoRepository {
         }
     }
 
-    /** Prüft Festgeld-Sperre und Dispolimit für eine Abbuchung (die DB prüft das Dispolimit zusätzlich per CHECK). */
+    /**
+     * Prüft Festgeld-Sperre und Dispolimit für eine Abbuchung (die DB prüft das Dispolimit zusätzlich per CHECK).
+     */
     private static void pruefeAbbuchung(Zeile z, BigDecimal betrag) {
         if (z.kontoartID() == ART_FESTGELD) {
             LocalDate ende = z.eroeffnung().plusYears(FESTGELD_LAUFZEIT_JAHRE);
@@ -316,4 +342,27 @@ public class KontoRepository {
             throw new IllegalStateException("Nicht genug Guthaben.");
         }
     }
+
+    public List<KontoInfo> alleLaden() throws SQLException {
+        List<KontoInfo> konten = new ArrayList<>();
+        String sql = SELECT_KONTO + " ORDER BY k.kontoID";
+
+        try (Connection con = DatenbankConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                konten.add(mapKontoInfo(rs));
+            }
+        }
+        return konten;
+    }
+
+    private KontoInfo mapKontoInfo(ResultSet rs) throws SQLException {
+        return new KontoInfo(
+                rs.getInt("kontoID"), rs.getInt("kontoartID"), rs.getString("kontoart"),
+                rs.getString("kontonummer"), rs.getString("iban"), rs.getBigDecimal("saldo"),
+                rs.getBigDecimal("dispolimit"), rs.getDate("eroeffnung").toLocalDate(), rs.getString("kunde")
+        );
+    }
+
 }

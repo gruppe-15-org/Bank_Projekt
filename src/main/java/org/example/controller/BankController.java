@@ -27,8 +27,8 @@ public class BankController {
 
     // 1. DEIN BISHERIGER CODE (drin lassen, falls schon vorhanden)
     @GetMapping("/konten")
-    public List<Konto> getAlleKonten() {
-        return bank.getKonten();
+    public List<KontoRepository.KontoInfo> getAlleKonten() throws SQLException {
+        return kontoRepository.alleLaden();
     }
 
     // 2. DER NEUE / KORRIGIERTE CODE (ersetzt deine alte Überweisungs-Methode)
