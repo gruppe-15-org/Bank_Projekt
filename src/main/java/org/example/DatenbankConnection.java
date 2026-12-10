@@ -14,10 +14,6 @@ public class DatenbankConnection {
     private static Session sshSession;   // offener SSH-Tunnel (null = noch keiner offen)
     private static String tunnelUrl;     // JDBC-URL, die durch den Tunnel zeigt
 
-//    private DatenbankConnection() {
-//
-//    }
-
     public static synchronized Connection getConnection() throws SQLException {
         Dotenv env = Dotenv.configure().ignoreIfMissing().load();
 

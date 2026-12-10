@@ -1,7 +1,6 @@
 package org.example.controller;
 
 import org.example.Bank;
-import org.example.Konto;
 import org.example.KontoRepository;
 import org.example.dto.AuszahlungRequest;
 import org.example.dto.EinzahlungRequest;
@@ -11,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
