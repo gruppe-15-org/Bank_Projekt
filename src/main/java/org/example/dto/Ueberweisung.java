@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public class Ueberweisung {
     private int senderID;
-    private String empfaengerKontonummer;
+    private int empfaengerKontonummer;
     private BigDecimal betrag;
     private String zweck;
 
@@ -21,11 +21,11 @@ public class Ueberweisung {
         this.senderID = senderID;
     }
 
-    public String getEmpfaengerKontonummer() {
+    public int getEmpfaengerKontonummer() {
         return empfaengerKontonummer;
     }
 
-    public void setEmpfaengerKontonummer(String empfaengerKontonummer) {
+    public void setEmpfaengerKontonummer(int empfaengerKontonummer) {
         this.empfaengerKontonummer = empfaengerKontonummer;
     }
 

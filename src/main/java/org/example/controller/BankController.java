@@ -19,25 +19,28 @@ import java.util.List;
 public class BankController {
 
     private final Bank bank;
-    private final KontoRepository repo;
 
     // Spring übergibt dir hier einfach BEIDE Instanzen automatisch
-    public BankController(Bank bank, KontoRepository kontoRepository) {
+    public BankController(Bank bank) {
         this.bank = bank;
-        this.repo = kontoRepository;
     }
 
     // 1. DEIN BISHERIGER CODE (drin lassen, falls schon vorhanden)
-    @GetMapping("/konten")
-    public List<KontoRepository.KontoInfo> getAlleKonten() throws SQLException {
-        return repo.alleLaden();
+    @GetMapping("/konten/{kontoID}")
+    public ResponseEntity<?> kontoAnzeigen(@PathVariable int kontoID) {
+        try {
+            KontoRepository.KontoInfo kontoInfo = bank.getKontoInfo(kontoID);
+            return ResponseEntity.ok(kontoInfo);
+        } catch (SQLException | IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // 2. DER NEUE / KORRIGIERTE CODE (ersetzt deine alte Überweisungs-Methode)
     @PostMapping("/ueberweisungen")
     public ResponseEntity<?> ueberweisungAusfuehren(@RequestBody Ueberweisung request) {
         try {
-            BigDecimal neuerKontostand = repo.ueberweisen(
+            BigDecimal neuerKontostand = bank.ueberweisen(
                     request.getSenderID(),
                     request.getEmpfaengerKontonummer(),
                     request.getBetrag(),
@@ -45,7 +48,7 @@ public class BankController {
             );
             return ResponseEntity.ok(neuerKontostand);
 
-        } catch (SQLException e) {
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body("Fehler bei der Überweisung: " + e.getMessage());
         }
     }
@@ -53,9 +56,12 @@ public class BankController {
     @PostMapping("/einzahlen")
     public ResponseEntity<?> einzahlenAusfuehren(@RequestBody EinzahlungRequest request) {
         try {
-            BigDecimal neuerKontostand = repo.einzahlen(request.getKontoID(), request.getBetrag());
+            BigDecimal neuerKontostand = bank.einzahlen(
+                    request.getKontoID(),
+                    request.getBetrag()
+            );
             return ResponseEntity.ok(neuerKontostand);
-        } catch (SQLException e) {
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body("Fehler bei der Einzahlung: " + e.getMessage());
         }
     }
@@ -63,9 +69,9 @@ public class BankController {
     @PostMapping("/auszahlen")
     public ResponseEntity<?> auszahlenAusfuehren(@RequestBody AuszahlungRequest request) {
         try {
-            BigDecimal neuerKontostand = repo.auszahlen(request.getKontoID(), request.getBetrag());
+            BigDecimal neuerKontostand = bank.auszahlen(request.getKontoID(), request.getBetrag());
             return ResponseEntity.ok(neuerKontostand);
-        } catch (SQLException e) {
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body("Fehler bei der Auszahlung: " + e.getMessage());
         }
     }

@@ -62,6 +62,10 @@ public class KontoRepository {
         public LocalDate festgeldEnde() {
             return eroeffnung.plusYears(FESTGELD_LAUFZEIT_JAHRE);
         }
+
+        public int getKontoID() {
+            return kontoID;
+        }
     }
 
     /**
