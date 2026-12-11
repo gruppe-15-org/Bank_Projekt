@@ -14,8 +14,13 @@ Link zum Lernfeld: [Lernfeld 08](https://moodle.itech-bs14.de/mod/page/view.php?
 Es werden alle die Testklassen: `KontoTest` & `KundeTest`, die im Projekt enthalten sind, ausgeführt. Dieser Check findet nur statt, wenn in `main`ein Mergevorgang stattgefunden hat.
 
 ---
-## Starten der Anwendnung
-Die Anwendung kann über die `Main`Klasse gestartet werden. Dabei wird automatisch auch überprüft, ob eine Datenbank-Verbindung hergestellt werden kann.
+# Starten der Anwendnung
+
+## FrontEnd
+Das FrontEnd ist mit `Angular v22` als Framework erstellt worden. Um die Anwendung zu starten, muss im Root Ordner: `Bank_Projekt_111` folgender Befehl `npm install` im Terminal ausgeführt werden. Nachdem die Dependencies von im Projekt vorhanden sind, kann im Verzeichnis: `./frontend/` der Befehl zum Starten der Software ausgeführt werden:`ng serve`.
+
+## BackEnd
+Die BackEnd-Anwendung kann über die `Main`Klasse gestartet werden. Dabei wird automatisch auch überprüft, ob eine Datenbank-Verbindung hergestellt werden kann.
 
 ### Datenbank Anmeldedaten
 Die `DatenbankConnection` Klasse bekommt die Anmeldedaten aus einer `.env` Datei. Diese ist per Default nicht im Projekt enthalten (steht in der `.gitignore`). Dazu muss im Root-Ordner eine `.env` Datei erstellt werden: `.env.example` kopieren, in `.env` umbenennen und die Credentials eintragen. Die Credentials sind in der Dokumentation zu finden.
