@@ -1,0 +1,83 @@
+//* {
+//  margin: 0;
+//  display: flex;
+//}
+//
+//header {
+//  background-color: red;
+//  height: 3rem;
+//  width: 100%;
+//  justify-content: center;
+//}
+//
+//body {
+//  display: flex;
+//  flex-direction: column;
+//  min-height: 100vh;
+//  align-content: center;
+//}
+//
+//footer {
+//  background-color: red;
+//  height: 3rem;
+//  width: 100%;
+//  justify-content: center;
+//}
+
+.container {
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card-spacing {
+  margin-bottom: 20px;
+}
+
+.row-form {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.saldo-anzeige {
+  margin: 16px 0;
+  padding: 16px;
+  background-color: #f5f7fa;
+  border-radius: 8px;
+}
+
+.saldo-anzeige h2 {
+  margin: 4px 0 0 0;
+  font-size: 2rem;
+}
+
+.konto-details {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.tab-content {
+  padding: 20px 4px 8px 4px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+}
+
+.alert-error {
+  background-color: #fdecea;
+  color: #b71c1c;
+}
+
+.alert-success {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
