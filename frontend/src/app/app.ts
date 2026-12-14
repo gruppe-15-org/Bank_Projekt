@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -31,11 +31,15 @@ import { KontoInfo } from './models/bank.model';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App implements OnInit {
+export class App {
   private bankService = inject(BankService);
 
-  ausgewaehlteKontoID: number = 1;
-  konto: KontoInfo | null = null;
+  // Startet jetzt leer statt mit 1
+  ausgewaehlteKontoID: number | null = null;
+
+  konto = signal<KontoInfo | null>(null);
+  fehlerMeldung = signal<string>('');
+  erfolgMeldung = signal<string>('');
 
   // Formularfelder
   buchungsBetrag: number | null = null;
@@ -43,38 +47,39 @@ export class App implements OnInit {
   ueberweisungBetrag: number | null = null;
   verwendungszweck: string = '';
 
-  // Rückmeldungen
-  fehlerMeldung: string = '';
-  erfolgMeldung: string = '';
-
-  ngOnInit(): void {
-    this.kontoLaden();
-  }
-
   kontoLaden(): void {
     this.nachrichtenLeeren();
+    if (!this.ausgewaehlteKontoID) {
+      this.fehlerMeldung.set('Bitte eine gültige Konto-ID eingeben.');
+      return;
+    }
+
     this.bankService.getKontoInfo(this.ausgewaehlteKontoID).subscribe({
       next: (daten) => {
-        this.konto = daten;
+        this.konto.set(daten);
       },
       error: (err) => {
-        this.konto = null;
-        this.fehlerMeldung = typeof err.error === 'string' ? err.error : 'Konto konnte nicht geladen werden.';
+        this.konto.set(null);
+        this.fehlerMeldung.set(
+          typeof err.error === 'string' ? err.error : 'Konto konnte nicht geladen werden.'
+        );
       }
     });
   }
 
   einzahlen(): void {
-    if (!this.konto || !this.buchungsBetrag) return;
+    const aktuellesKonto = this.konto();
+    if (!aktuellesKonto || !this.buchungsBetrag) return;
     this.nachrichtenLeeren();
 
+    const betrag = this.buchungsBetrag;
     this.bankService.einzahlen({
-      kontoID: this.konto.kontoID,
-      betrag: this.buchungsBetrag
+      kontoID: aktuellesKonto.kontoID,
+      betrag: betrag
     }).subscribe({
       next: (neuerSaldo) => {
-        this.konto!.saldo = neuerSaldo;
-        this.erfolgMeldung = `${this.buchungsBetrag?.toFixed(2)} € wurden eingezahlt.`;
+        this.konto.set({ ...aktuellesKonto, saldo: neuerSaldo });
+        this.erfolgMeldung.set(`${betrag.toFixed(2)} € wurden eingezahlt.`);
         this.buchungsBetrag = null;
       },
       error: (err) => this.zeigeFehler(err)
@@ -82,16 +87,18 @@ export class App implements OnInit {
   }
 
   auszahlen(): void {
-    if (!this.konto || !this.buchungsBetrag) return;
+    const aktuellesKonto = this.konto();
+    if (!aktuellesKonto || !this.buchungsBetrag) return;
     this.nachrichtenLeeren();
 
+    const betrag = this.buchungsBetrag;
     this.bankService.auszahlen({
-      kontoID: this.konto.kontoID,
-      betrag: this.buchungsBetrag
+      kontoID: aktuellesKonto.kontoID,
+      betrag: betrag
     }).subscribe({
       next: (neuerSaldo) => {
-        this.konto!.saldo = neuerSaldo;
-        this.erfolgMeldung = `${this.buchungsBetrag?.toFixed(2)} € wurden ausgezahlt.`;
+        this.konto.set({ ...aktuellesKonto, saldo: neuerSaldo });
+        this.erfolgMeldung.set(`${betrag.toFixed(2)} € wurden ausgezahlt.`);
         this.buchungsBetrag = null;
       },
       error: (err) => this.zeigeFehler(err)
@@ -99,18 +106,22 @@ export class App implements OnInit {
   }
 
   ueberweisen(): void {
-    if (!this.konto || !this.empfaengerID || !this.ueberweisungBetrag) return;
+    const aktuellesKonto = this.konto();
+    if (!aktuellesKonto || !this.empfaengerID || !this.ueberweisungBetrag) return;
     this.nachrichtenLeeren();
 
+    const betrag = this.ueberweisungBetrag;
+    const zielID = this.empfaengerID;
+
     this.bankService.ueberweisen({
-      senderID: this.konto.kontoID,
-      empfaengerKontonummer: this.empfaengerID,
-      betrag: this.ueberweisungBetrag,
+      senderID: aktuellesKonto.kontoID,
+      empfaengerKontonummer: zielID,
+      betrag: betrag,
       zweck: this.verwendungszweck
     }).subscribe({
       next: (neuerSaldo) => {
-        this.konto!.saldo = neuerSaldo;
-        this.erfolgMeldung = `${this.ueberweisungBetrag?.toFixed(2)} € wurden an Konto-ID ${this.empfaengerID} überwiesen.`;
+        this.konto.set({ ...aktuellesKonto, saldo: neuerSaldo });
+        this.erfolgMeldung.set(`${betrag.toFixed(2)} € wurden an Konto-ID ${zielID} überwiesen.`);
         this.empfaengerID = null;
         this.ueberweisungBetrag = null;
         this.verwendungszweck = '';
@@ -120,13 +131,15 @@ export class App implements OnInit {
   }
 
   private nachrichtenLeeren(): void {
-    this.fehlerMeldung = '';
-    this.erfolgMeldung = '';
+    this.fehlerMeldung.set('');
+    this.erfolgMeldung.set('');
   }
 
   private zeigeFehler(err: any): void {
-    this.fehlerMeldung = typeof err.error === 'string'
-      ? err.error
-      : 'Es ist ein unerwarteter Fehler aufgetreten.';
+    this.fehlerMeldung.set(
+      typeof err.error === 'string'
+        ? err.error
+        : 'Es ist ein unerwarteter Fehler aufgetreten.'
+    );
   }
 }
