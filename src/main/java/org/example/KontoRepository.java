@@ -139,6 +139,18 @@ public class KontoRepository {
 
     // ---------------------------------------------------------------- Buchen
 
+    public Optional<KontoInfo> anmeldenMitId(int kontoID, String pin) throws SQLException {
+        String sql = SELECT_KONTO
+                + " WHERE k.kontoID = ? AND k.aktiv = 'y' AND k.pin_hash = SHA2(CONCAT(?, k.salt), 256)";
+        try (Connection con = DatenbankConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, kontoID);
+            ps.setString(2, pin);
+            return liesKonto(ps);
+        }
+    }
+
+
     /**
      * Zahlt ein und gibt den neuen Saldo zurück.
      */

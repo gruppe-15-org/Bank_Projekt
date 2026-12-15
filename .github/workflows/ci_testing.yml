@@ -1,0 +1,23 @@
+name: Tests durchführen in Testumgebung
+on:
+  push:
+    branches:
+      - testing
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code überprüfen
+        uses: actions/checkout@v5.0.0
+
+      - name: JDK v25 einrichten
+        uses: actions/setup-java@v5.0.0
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Tests mit Maven ausführen
+        run: mvn test -Dtest='!*IntegrationTest' -Dmaven.wagon.http.retryHandler.count=3
+
