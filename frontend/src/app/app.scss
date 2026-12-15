@@ -1,28 +1,12 @@
-//* {
-//  margin: 0;
-//  display: flex;
-//}
-//
-//header {
-//  background-color: red;
-//  height: 3rem;
-//  width: 100%;
-//  justify-content: center;
-//}
-//
-//body {
-//  display: flex;
-//  flex-direction: column;
-//  min-height: 100vh;
-//  align-content: center;
-//}
-//
-//footer {
-//  background-color: red;
-//  height: 3rem;
-//  width: 100%;
-//  justify-content: center;
-//}
+.toolbar-flex {
+  display: flex;
+  justify-content: space-between;
+}
+
+.toolbar-title {
+  display: flex;
+  align-items: center;
+}
 
 .container {
   max-width: 720px;
@@ -34,11 +18,13 @@
   margin-bottom: 20px;
 }
 
-.row-form {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 12px;
+.login-form,
+.pin-confirm-content {
+  margin-top: 16px;
+}
+
+.pin-confirm-card {
+  border: 2px solid #3f51b5;
 }
 
 .saldo-anzeige {
@@ -80,4 +66,17 @@
 .alert-success {
   background-color: #e8f5e9;
   color: #1b5e20;
+}
+
+.row-form {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.pin-confirm-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }

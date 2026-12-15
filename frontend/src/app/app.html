@@ -1,31 +1,20 @@
-<mat-toolbar color="primary">
-  <mat-icon style="margin-right: 8px;">account_balance</mat-icon>
-  <span>Mini Bankterminal</span>
+<mat-toolbar color="primary" class="toolbar-flex">
+  <div class="toolbar-title">
+    <mat-icon style="margin-right: 8px;">account_balance</mat-icon>
+    <span>Bankautomat</span>
+  </div>
+
+  @if (konto()) {
+    <button mat-stroked-button color="inherit" (click)="abmelden()">
+      <mat-icon>logout</mat-icon>
+      Abmelden
+    </button>
+  }
 </mat-toolbar>
 
 <div class="container">
 
-  <!-- Konto-Auswahl über die Konto-ID -->
-  <!-- Konto-Auswahl über die Konto-ID -->
-  <mat-card class="card-spacing">
-    <mat-card-header>
-      <mat-card-title>Konto auswählen</mat-card-title>
-    </mat-card-header>
-    <mat-card-content class="row-form">
-      <mat-form-field appearance="outline">
-        <mat-label>Konto-ID</mat-label>
-        <input matInput type="number" [(ngModel)]="ausgewaehlteKontoID" (keyup.enter)="kontoLaden()" min="1" placeholder="z. B. 1">
-      </mat-form-field>
-
-      <button mat-raised-button color="primary" (click)="kontoLaden()" [disabled]="!ausgewaehlteKontoID">
-        <mat-icon>search</mat-icon>
-        Konto laden
-      </button>
-    </mat-card-content>
-  </mat-card>
-
-
-  <!-- Erfolgs- und Fehlermeldungen vom Backend -->
+  <!-- Fehlermeldungen & Erfolge -->
   @if (fehlerMeldung()) {
     <mat-card class="card-spacing alert-error">
       <mat-card-content>
@@ -42,7 +31,36 @@
     </mat-card>
   }
 
-  <!-- Kontoübersicht & Aktionen (erscheint, sobald ein Konto geladen wurde) -->
+  <!-- 1. ANSICHT: Nicht angemeldet -> Karte (Konto-ID) + PIN eingeben -->
+  @if (!konto()) {
+    <mat-card class="card-spacing">
+      <mat-card-header>
+        <mat-card-title>Willkommen – Bitte melden Sie sich an</mat-card-title>
+        <mat-card-subtitle>Geben Sie Ihre Konto-ID und Ihre persönliche PIN ein</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content class="login-form">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Konto-ID</mat-label>
+          <input matInput type="number" [(ngModel)]="ausgewaehlteKontoID" min="1" placeholder="z. B. 1">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>PIN</mat-label>
+          <input matInput type="password" [(ngModel)]="loginPin" (keyup.enter)="anmelden()" placeholder="••••">
+          <mat-icon matSuffix>lock</mat-icon>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" (click)="anmelden()"
+                [disabled]="!ausgewaehlteKontoID || !loginPin">
+          <mat-icon>login</mat-icon>
+          Anmelden
+        </button>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- 2. ANSICHT: Angemeldet -> Kontodaten & Aktionen -->
   @if (konto(); as k) {
     <mat-card class="card-spacing">
       <mat-card-header>
@@ -63,60 +81,103 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Tabs für Ein-/Auszahlung und Überweisung -->
-    <mat-card class="card-spacing">
-      <mat-tab-group>
+    <!-- Sicherheitsabfrage: PIN vor jeder Ein-/Auszahlung oder Überweisung -->
+    @if (offeneTransaktion(); as aktion) {
+      <mat-card class="card-spacing pin-confirm-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar color="primary">lock</mat-icon>
+          <mat-card-title>PIN-Bestätigung erforderlich</mat-card-title>
+          <mat-card-subtitle>
+            @if (aktion === 'einzahlen') {
+              Einzahlung über {{ buchungsBetrag | number:'1.2-2' }} € bestätigen
+            } @else if (aktion === 'auszahlen') {
+              Auszahlung über {{ buchungsBetrag | number:'1.2-2' }} € bestätigen
+            } @else {
+              Überweisung über {{ ueberweisungBetrag | number:'1.2-2' }} € an Konto-ID {{ empfaengerID }} bestätigen
+            }
+          </mat-card-subtitle>
+        </mat-card-header>
 
-        <!-- Tab 1: Einzahlen & Auszahlen -->
-        <mat-tab label="Ein- & Auszahlen">
-          <div class="tab-content">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Betrag in €</mat-label>
-              <input matInput type="number" [(ngModel)]="buchungsBetrag" min="0.01" step="0.01" placeholder="50.00">
-            </mat-form-field>
+        <mat-card-content class="pin-confirm-content">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Bitte PIN eingeben</mat-label>
+            <input matInput type="password" [(ngModel)]="transaktionsPin"
+                   (keyup.enter)="transaktionMitPinBestaetigen()" placeholder="••••">
+          </mat-form-field>
 
-            <div class="button-group">
-              <button mat-raised-button color="primary" (click)="einzahlen()" [disabled]="!buchungsBetrag">
-                <mat-icon>add_circle</mat-icon>
-                Einzahlen
-              </button>
+          <div class="button-group">
+            <button mat-raised-button color="primary" (click)="transaktionMitPinBestaetigen()"
+                    [disabled]="!transaktionsPin">
+              <mat-icon>check</mat-icon>
+              Bestätigen
+            </button>
 
-              <button mat-raised-button color="warn" (click)="auszahlen()" [disabled]="!buchungsBetrag">
-                <mat-icon>remove_circle</mat-icon>
-                Auszahlen
-              </button>
-            </div>
-          </div>
-        </mat-tab>
-
-        <!-- Tab 2: Überweisen -->
-        <mat-tab label="Überweisen">
-          <div class="tab-content">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Empfänger Konto-ID</mat-label>
-              <input matInput type="number" [(ngModel)]="empfaengerID" min="1" placeholder="z. B. 2">
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Betrag in €</mat-label>
-              <input matInput type="number" [(ngModel)]="ueberweisungBetrag" min="0.01" step="0.01" placeholder="25.00">
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Verwendungszweck (optional)</mat-label>
-              <input matInput type="text" [(ngModel)]="verwendungszweck" placeholder="z. B. Miete">
-            </mat-form-field>
-
-            <button mat-raised-button color="primary" (click)="ueberweisen()"
-                    [disabled]="!empfaengerID || !ueberweisungBetrag">
-              <mat-icon>send</mat-icon>
-              Überweisung ausführen
+            <button mat-stroked-button (click)="pinAbfrageAbbrechen()">
+              Abbrechen
             </button>
           </div>
-        </mat-tab>
+        </mat-card-content>
+      </mat-card>
+    }
 
-      </mat-tab-group>
-    </mat-card>
+    <!-- Tabs für Ein-/Auszahlung und Überweisung (gesperrt, solange PIN-Abfrage offen ist) -->
+    @if (!offeneTransaktion()) {
+      <mat-card class="card-spacing">
+        <mat-tab-group>
+
+          <!-- Tab 1: Einzahlen & Auszahlen -->
+          <mat-tab label="Ein- & Auszahlen">
+            <div class="tab-content">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Betrag in €</mat-label>
+                <input matInput type="number" [(ngModel)]="buchungsBetrag" min="0.01" step="0.01" placeholder="50.00">
+              </mat-form-field>
+
+              <div class="button-group">
+                <button mat-raised-button color="primary" (click)="pinAbfrageStarten('einzahlen')"
+                        [disabled]="!buchungsBetrag">
+                  <mat-icon>add_circle</mat-icon>
+                  Einzahlen
+                </button>
+
+                <button mat-raised-button color="warn" (click)="pinAbfrageStarten('auszahlen')"
+                        [disabled]="!buchungsBetrag">
+                  <mat-icon>remove_circle</mat-icon>
+                  Auszahlen
+                </button>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- Tab 2: Überweisen -->
+          <mat-tab label="Überweisen">
+            <div class="tab-content">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Empfänger Konto-ID</mat-label>
+                <input matInput type="number" [(ngModel)]="empfaengerID" min="1" placeholder="z. B. 2">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Betrag in €</mat-label>
+                <input matInput type="number" [(ngModel)]="ueberweisungBetrag" min="0.01" step="0.01" placeholder="25.00">
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Verwendungszweck (optional)</mat-label>
+                <input matInput type="text" [(ngModel)]="verwendungszweck" placeholder="z. B. Miete">
+              </mat-form-field>
+
+              <button mat-raised-button color="primary" (click)="pinAbfrageStarten('ueberweisen')"
+                      [disabled]="!empfaengerID || !ueberweisungBetrag">
+                <mat-icon>send</mat-icon>
+                Überweisung ausführen
+              </button>
+            </div>
+          </mat-tab>
+
+        </mat-tab-group>
+      </mat-card>
+    }
   }
 
 </div>

@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-// Angular Material Module
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { BankService } from './services/bank';
 import { KontoInfo } from './models/bank.model';
+
+type TransaktionsTyp = 'einzahlen' | 'auszahlen' | 'ueberweisen';
 
 @Component({
   selector: 'app-root',
@@ -34,12 +35,18 @@ import { KontoInfo } from './models/bank.model';
 export class App {
   private bankService = inject(BankService);
 
-  // Startet jetzt leer statt mit 1
+  // Login-Felder
   ausgewaehlteKontoID: number | null = null;
+  loginPin: string = '';
 
+  // Zustand
   konto = signal<KontoInfo | null>(null);
   fehlerMeldung = signal<string>('');
   erfolgMeldung = signal<string>('');
+
+  // PIN-Bestätigung vor Transaktionen
+  offeneTransaktion = signal<TransaktionsTyp | null>(null);
+  transaktionsPin: string = '';
 
   // Formularfelder
   buchungsBetrag: number | null = null;
@@ -47,68 +54,116 @@ export class App {
   ueberweisungBetrag: number | null = null;
   verwendungszweck: string = '';
 
-  kontoLaden(): void {
+  anmelden(): void {
     this.nachrichtenLeeren();
-    if (!this.ausgewaehlteKontoID) {
-      this.fehlerMeldung.set('Bitte eine gültige Konto-ID eingeben.');
+    if (!this.ausgewaehlteKontoID || !this.loginPin) {
+      this.fehlerMeldung.set('Bitte Konto-ID und PIN eingeben.');
       return;
     }
 
-    this.bankService.getKontoInfo(this.ausgewaehlteKontoID).subscribe({
+    this.bankService.anmelden({
+      kontoID: this.ausgewaehlteKontoID,
+      pin: this.loginPin
+    }).subscribe({
       next: (daten) => {
         this.konto.set(daten);
+        this.loginPin = ''; // PIN aus Sicherheit direkt löschen
       },
       error: (err) => {
         this.konto.set(null);
+        this.loginPin = '';
         this.fehlerMeldung.set(
-          typeof err.error === 'string' ? err.error : 'Konto konnte nicht geladen werden.'
+          typeof err.error === 'string' ? err.error : 'Anmeldung fehlgeschlagen.'
         );
       }
     });
   }
 
-  einzahlen(): void {
+  abmelden(): void {
+    this.konto.set(null);
+    this.ausgewaehlteKontoID = null;
+    this.loginPin = '';
+    this.transaktionsPin = '';
+    this.offeneTransaktion.set(null);
+    this.buchungsBetrag = null;
+    this.empfaengerID = null;
+    this.ueberweisungBetrag = null;
+    this.verwendungszweck = '';
+    this.nachrichtenLeeren();
+  }
+
+  // Öffnet die PIN-Abfrage für die jeweilige Aktion
+  pinAbfrageStarten(typ: TransaktionsTyp): void {
+    this.nachrichtenLeeren();
+    this.transaktionsPin = '';
+    this.offeneTransaktion.set(typ);
+  }
+
+  pinAbfrageAbbrechen(): void {
+    this.transaktionsPin = '';
+    this.offeneTransaktion.set(null);
+  }
+
+  // Führt die gewählte Aktion nach PIN-Eingabe aus
+  transaktionMitPinBestaetigen(): void {
+    const typ = this.offeneTransaktion();
+    if (!typ || !this.transaktionsPin) return;
+
+    const pin = this.transaktionsPin;
+    this.transaktionsPin = ''; // PIN sofort nach Auslesen leeren
+
+    if (typ === 'einzahlen') {
+      this.einzahlenAusfuehren(pin);
+    } else if (typ === 'auszahlen') {
+      this.auszahlenAusfuehren(pin);
+    } else if (typ === 'ueberweisen') {
+      this.ueberweisenAusfuehren(pin);
+    }
+  }
+
+  private einzahlenAusfuehren(pin: string): void {
     const aktuellesKonto = this.konto();
     if (!aktuellesKonto || !this.buchungsBetrag) return;
-    this.nachrichtenLeeren();
 
     const betrag = this.buchungsBetrag;
     this.bankService.einzahlen({
       kontoID: aktuellesKonto.kontoID,
-      betrag: betrag
+      betrag: betrag,
+      pin: pin
     }).subscribe({
       next: (neuerSaldo) => {
         this.konto.set({ ...aktuellesKonto, saldo: neuerSaldo });
         this.erfolgMeldung.set(`${betrag.toFixed(2)} € wurden eingezahlt.`);
         this.buchungsBetrag = null;
+        this.offeneTransaktion.set(null);
       },
       error: (err) => this.zeigeFehler(err)
     });
   }
 
-  auszahlen(): void {
+  private auszahlenAusfuehren(pin: string): void {
     const aktuellesKonto = this.konto();
     if (!aktuellesKonto || !this.buchungsBetrag) return;
-    this.nachrichtenLeeren();
 
     const betrag = this.buchungsBetrag;
     this.bankService.auszahlen({
       kontoID: aktuellesKonto.kontoID,
-      betrag: betrag
+      betrag: betrag,
+      pin: pin
     }).subscribe({
       next: (neuerSaldo) => {
         this.konto.set({ ...aktuellesKonto, saldo: neuerSaldo });
         this.erfolgMeldung.set(`${betrag.toFixed(2)} € wurden ausgezahlt.`);
         this.buchungsBetrag = null;
+        this.offeneTransaktion.set(null);
       },
       error: (err) => this.zeigeFehler(err)
     });
   }
 
-  ueberweisen(): void {
+  private ueberweisenAusfuehren(pin: string): void {
     const aktuellesKonto = this.konto();
     if (!aktuellesKonto || !this.empfaengerID || !this.ueberweisungBetrag) return;
-    this.nachrichtenLeeren();
 
     const betrag = this.ueberweisungBetrag;
     const zielID = this.empfaengerID;
@@ -117,7 +172,8 @@ export class App {
       senderID: aktuellesKonto.kontoID,
       empfaengerKontonummer: zielID,
       betrag: betrag,
-      zweck: this.verwendungszweck
+      zweck: this.verwendungszweck,
+      pin: pin
     }).subscribe({
       next: (neuerSaldo) => {
         this.konto.set({ ...aktuellesKonto, saldo: neuerSaldo });
@@ -125,6 +181,7 @@ export class App {
         this.empfaengerID = null;
         this.ueberweisungBetrag = null;
         this.verwendungszweck = '';
+        this.offeneTransaktion.set(null);
       },
       error: (err) => this.zeigeFehler(err)
     });

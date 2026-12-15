@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 public class EinzahlungRequest {
     private int kontoID;
     private BigDecimal betrag;
+    private String pin;
 
     public int getKontoID() {
         return kontoID;
@@ -20,5 +21,13 @@ public class EinzahlungRequest {
 
     public void setBetrag(BigDecimal betrag) {
         this.betrag = betrag;
+    }
+
+    public String getPin() {
+        return pin;
+    }
+
+    public void setPin(String pin) {
+        this.pin = pin;
     }
 }

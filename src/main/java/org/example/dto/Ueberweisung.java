@@ -7,6 +7,15 @@ public class Ueberweisung {
     private int empfaengerKontonummer;
     private BigDecimal betrag;
     private String zweck;
+    private String pin;
+
+    public String getPin() {
+        return pin;
+    }
+
+    public void setPin(String pin) {
+        this.pin = pin;
+    }
 
     // Leerer Konstruktor für Spring/JSON
     public Ueberweisung() {
