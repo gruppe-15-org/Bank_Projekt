@@ -10,9 +10,15 @@ export interface KontoInfo {
   kundenname: string;
 }
 
+export interface LoginRequest {
+  kontoID: number;
+  pin: string;
+}
+
 export interface BuchungRequest {
   kontoID: number;
   betrag: number;
+  pin: string;
 }
 
 export interface UeberweisungRequest {
@@ -20,4 +26,5 @@ export interface UeberweisungRequest {
   empfaengerKontonummer: number;
   betrag: number;
   zweck: string;
+  pin: string;
 }

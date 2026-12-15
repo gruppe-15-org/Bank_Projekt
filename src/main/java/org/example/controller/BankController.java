@@ -4,6 +4,7 @@ import org.example.Bank;
 import org.example.KontoRepository;
 import org.example.dto.AuszahlungRequest;
 import org.example.dto.EinzahlungRequest;
+import org.example.dto.LoginRequest;
 import org.example.dto.Ueberweisung;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,16 @@ public class BankController {
     // Spring übergibt dir hier einfach BEIDE Instanzen automatisch
     public BankController(Bank bank) {
         this.bank = bank;
+    }
+
+    @PostMapping("/anmelden")
+    public ResponseEntity<?> anmelden(@RequestBody LoginRequest request) {
+        try {
+            KontoRepository.KontoInfo kontoInfo = bank.anmelden(request.getKontoID(), request.getPin());
+            return ResponseEntity.ok(kontoInfo);
+        } catch (SQLException | IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // 1. DEIN BISHERIGER CODE (drin lassen, falls schon vorhanden)

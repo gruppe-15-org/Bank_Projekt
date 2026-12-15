@@ -16,6 +16,15 @@ public class Bank {
         this.repo = repo;
     }
 
+    public KontoInfo anmelden(int kontoID, String pin) throws SQLException {
+        if (pin == null || pin.isBlank()) {
+            throw new IllegalArgumentException("Bitte geben Sie Ihre PIN ein.");
+        }
+        return repo.anmeldenMitId(kontoID, pin)
+                .orElseThrow(() -> new IllegalArgumentException("Konto-ID oder PIN ist falsch."));
+    }
+
+
     public KontoInfo getKontoInfo(int kontoID) throws SQLException {
         return repo.laden(kontoID).orElseThrow(() -> new IllegalArgumentException("Konto mit der ID " + kontoID + " existiert nicht."));
     }
