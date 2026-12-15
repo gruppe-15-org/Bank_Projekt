@@ -1,25 +1,21 @@
 package org.example;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 class DatenbankConnectionTest {
 
-    @BeforeEach
-    void setUp() {
+    @Test
+    void close_wennKeinTunnelOffenIst_wirftKeineException() {
+        assertDoesNotThrow(DatenbankConnection::close);
     }
 
     @Test
-    void getConnection() {
-    }
-
-    @Test
-    void close() {
-    }
-
-    @Test
-    void main() {
+    void close_beiMehrfachemAufruf_bleibtStabil() {
+        assertDoesNotThrow(() -> {
+            DatenbankConnection.close();
+            DatenbankConnection.close();
+        });
     }
 }
